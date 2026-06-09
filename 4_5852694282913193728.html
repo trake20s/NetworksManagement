@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار بروتوكولات ونظم إدارة الشبكات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f17;
+  --panel:#141a24;
+  --panel-2:#1b2330;
+  --ink:#e8eef5;
+  --ink-soft:#94a3b5;
+  --line:#28323f;
+  --accent:#3fb6ff;
+  --accent-2:#7ee787;
+  --green:#3fd07d;
+  --green-bg:rgba(63,208,125,.13);
+  --red:#ff6b63;
+  --red-bg:rgba(255,107,99,.13);
+  --warn:#ffb454;
+  --purple:#d2a8ff;
+  --radius:16px;
+  --shadow:0 10px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',sans-serif;
+  background:
+    radial-gradient(1100px 550px at 100% -10%, rgba(63,182,255,.10), transparent 60%),
+    radial-gradient(800px 450px at -5% 15%, rgba(126,231,135,.07), transparent 55%),
+    var(--bg);
+  color:var(--ink);line-height:1.85;min-height:100vh;
+}
+.wrap{max-width:760px;margin:0 auto;padding:30px 20px 80px}
+
+/* ===== الترويسة ===== */
+.head{text-align:center;margin-bottom:28px}
+.head .tag{display:inline-block;font-size:.76rem;font-weight:700;color:#0b0f17;background:var(--accent);padding:5px 14px;border-radius:30px;margin-bottom:14px;font-family:'Cairo'}
+.head h1{font-family:'Cairo';font-size:1.9rem;font-weight:900;color:#fff;line-height:1.4}
+.head p{color:var(--ink-soft);margin-top:6px;font-size:.95rem}
+
+/* ===== البطاقات ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.screen{display:none}
+.screen.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* شاشة الإعداد */
+.setup h2{font-family:'Cairo';font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:6px}
+.setup .lead{color:var(--ink-soft);margin-bottom:22px;font-size:.95rem}
+.label{font-family:'Cairo';font-weight:700;color:var(--accent);font-size:.95rem;margin:20px 0 12px;display:block}
+.chip-grid{display:flex;flex-wrap:wrap;gap:9px}
+.chip{
+  flex:1 1 auto;min-width:80px;text-align:center;
+  background:var(--panel-2);border:1.5px solid var(--line);color:var(--ink);
+  padding:11px 14px;border-radius:11px;cursor:pointer;font-family:'Cairo';font-weight:700;font-size:.9rem;
+  transition:.18s;user-select:none;
+}
+.chip small{display:block;font-weight:400;font-size:.72rem;color:var(--ink-soft);margin-top:2px}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:linear-gradient(135deg,rgba(63,182,255,.22),rgba(126,231,135,.12));border-color:var(--accent);color:#fff}
+.chip.on small{color:var(--accent-2)}
+
+.mode-row{display:flex;gap:9px}
+.mode-row .chip{flex:1}
+
+.start-btn{
+  width:100%;margin-top:28px;background:linear-gradient(135deg,var(--accent),#2d8fd6);
+  color:#06121f;border:none;border-radius:13px;padding:16px;font-family:'Cairo';font-weight:800;font-size:1.05rem;
+  cursor:pointer;transition:.2s;box-shadow:0 6px 20px rgba(63,182,255,.3);
+}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(63,182,255,.42)}
+.start-btn:active{transform:none}
+.start-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ===== شريط التقدّم ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:14px}
+.progress-wrap{flex:1;height:9px;background:var(--panel-2);border-radius:6px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;transition:width .35s ease;border-radius:6px}
+.counter{font-family:'Cairo';font-weight:800;color:#fff;font-size:.95rem;white-space:nowrap}
+.counter .score{color:var(--green);font-size:.82rem;font-weight:700;margin-inline-start:8px}
+
+/* ===== السؤال ===== */
+.q-chapter{font-family:'Cairo';font-size:.78rem;font-weight:700;color:var(--accent-2);margin-bottom:8px}
+.q-text{font-family:'Cairo';font-size:1.22rem;font-weight:700;color:#fff;line-height:1.65;margin-bottom:22px}
+.q-text .en{font-family:'JetBrains Mono',monospace;color:var(--accent);direction:ltr;unicode-bidi:embed;font-size:.9em}
+
+.options{display:flex;flex-direction:column;gap:11px}
+.opt{
+  background:var(--panel-2);border:1.5px solid var(--line);border-radius:12px;
+  padding:14px 16px;cursor:pointer;transition:.16s;display:flex;align-items:flex-start;gap:12px;
+  font-size:1rem;color:var(--ink);text-align:right;
+}
+.opt:hover:not(.locked){border-color:var(--accent);background:#1e2735}
+.opt .mark{
+  flex-shrink:0;width:26px;height:26px;border-radius:8px;background:var(--bg);border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-weight:800;font-size:.85rem;color:var(--ink-soft);
+  transition:.16s;
+}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .mark{background:var(--green);border-color:var(--green);color:#06121f}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .mark{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dim{opacity:.55}
+
+/* التفسير */
+.explain{
+  margin-top:18px;border-radius:12px;padding:15px 17px;font-size:.95rem;
+  border:1px solid var(--line);background:rgba(63,182,255,.07);display:none;animation:fade .3s;
+}
+.explain.show{display:block}
+.explain.ok{background:var(--green-bg);border-color:rgba(63,208,125,.4)}
+.explain.no{background:var(--red-bg);border-color:rgba(255,107,99,.4)}
+.explain .res{font-family:'Cairo';font-weight:800;display:block;margin-bottom:5px}
+.explain.ok .res{color:var(--green)}
+.explain.no .res{color:var(--red)}
+.explain .en{font-family:'JetBrains Mono',monospace;color:var(--accent);direction:ltr;font-size:.88em}
+
+.nav-row{display:flex;gap:11px;margin-top:24px}
+.nav-btn{
+  flex:1;border:none;border-radius:12px;padding:14px;font-family:'Cairo';font-weight:800;font-size:1rem;cursor:pointer;transition:.18s;
+}
+.nav-btn.primary{background:linear-gradient(135deg,var(--accent),#2d8fd6);color:#06121f}
+.nav-btn.primary:hover{transform:translateY(-2px)}
+.nav-btn.ghost{background:var(--panel-2);color:var(--ink);border:1.5px solid var(--line)}
+.nav-btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ===== شاشة النتيجة ===== */
+.result{text-align:center}
+.result .ring{
+  width:160px;height:160px;margin:10px auto 20px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Cairo';position:relative;
+}
+.result .ring .pct{font-size:2.6rem;font-weight:900;color:#fff;line-height:1}
+.result .ring .lbl{font-size:.8rem;color:var(--ink-soft);margin-top:4px}
+.result h2{font-family:'Cairo';font-size:1.6rem;font-weight:900;margin-bottom:6px}
+.result .sub{color:var(--ink-soft);margin-bottom:24px}
+.stats{display:flex;gap:11px;margin:0 0 22px}
+.stat{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px 10px}
+.stat .n{font-family:'Cairo';font-size:1.7rem;font-weight:900;line-height:1}
+.stat .t{font-size:.78rem;color:var(--ink-soft);margin-top:5px}
+.stat.good .n{color:var(--green)}
+.stat.bad .n{color:var(--red)}
+.stat.total .n{color:var(--accent)}
+
+/* مراجعة الأخطاء */
+.review{margin-top:8px;text-align:right}
+.review h3{font-family:'Cairo';font-size:1.1rem;color:var(--warn);margin:24px 0 12px}
+.rev-item{background:var(--panel-2);border:1px solid var(--line);border-inline-start:3px solid var(--red);border-radius:11px;padding:14px 16px;margin-bottom:11px}
+.rev-item .rq{font-family:'Cairo';font-weight:700;color:#fff;margin-bottom:8px;font-size:.97rem}
+.rev-item .ra{font-size:.9rem;margin:3px 0}
+.rev-item .ra.right{color:var(--green)}
+.rev-item .ra.your{color:var(--red)}
+.rev-item .re{font-size:.88rem;color:var(--ink-soft);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.rev-item .en{font-family:'JetBrains Mono',monospace;color:var(--accent);direction:ltr;font-size:.86em}
+
+.kbd-hint{text-align:center;color:var(--ink-soft);font-size:.8rem;margin-top:16px}
+.kbd-hint kbd{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+@media(max-width:560px){
+  .wrap{padding:20px 14px 60px}
+  .head h1{font-size:1.5rem}
+  .q-text{font-size:1.08rem}
+  .card{padding:18px}
+  .kbd-hint{display:none}
+}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <span class="tag">اختبار تفاعلي · على نمط د. بشار غصون</span>
+    <h1>بروتوكولات ونظم إدارة الشبكات</h1>
+    <p>113 سؤالاً تغطّي الفصول الستة كاملة — تصحيح فوري وتفسير لكل إجابة</p>
+  </div>
+
+  <!-- ===== شاشة الإعداد ===== -->
+  <div class="screen active" id="setupScreen">
+    <div class="card setup">
+      <h2>جهّز اختبارك</h2>
+      <p class="lead">اختر الفصول وعدد الأسئلة ونمط الاختبار، ثم ابدأ.</p>
+
+      <span class="label">الفصول المشمولة</span>
+      <div class="chip-grid" id="chapterChips">
+        <div class="chip on" data-ch="all">الكل<small>113 سؤال</small></div>
+        <div class="chip" data-ch="1">الفصل 1<small>المفاهيم</small></div>
+        <div class="chip" data-ch="2">الفصل 2<small>مدخل SNMP</small></div>
+        <div class="chip" data-ch="3">الفصل 3<small>التفاصيل</small></div>
+        <div class="chip" data-ch="4">الفصل 4<small>العمليات</small></div>
+        <div class="chip" data-ch="5">الفصل 5<small>التطورات</small></div>
+        <div class="chip" data-ch="6">الفصل 6<small>أمثلة</small></div>
+      </div>
+
+      <span class="label">عدد الأسئلة</span>
+      <div class="chip-grid" id="countChips">
+        <div class="chip" data-count="10">10</div>
+        <div class="chip" data-count="20">20</div>
+        <div class="chip on" data-count="30">30</div>
+        <div class="chip" data-count="all">الكل</div>
+      </div>
+
+      <span class="label">نمط الاختبار</span>
+      <div class="mode-row" id="modeChips">
+        <div class="chip on" data-mode="instant">تصحيح فوري<small>تفسير بعد كل سؤال</small></div>
+        <div class="chip" data-mode="exam">وضع الامتحان<small>النتيجة في النهاية</small></div>
+      </div>
+
+      <button class="start-btn" id="startBtn">ابدأ الاختبار ←</button>
+    </div>
+  </div>
+
+  <!-- ===== شاشة الأسئلة ===== -->
+  <div class="screen" id="quizScreen">
+    <div class="topbar">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="counter"><span id="qNum">1</span>/<span id="qTotal">30</span><span class="score" id="liveScore"></span></div>
+    </div>
+    <div class="card">
+      <div class="q-chapter" id="qChapter"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain"></div>
+      <div class="nav-row">
+        <button class="nav-btn ghost" id="skipBtn">تخطّي</button>
+        <button class="nav-btn primary" id="nextBtn" disabled>التالي ←</button>
+      </div>
+    </div>
+    <div class="kbd-hint">استخدم <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> للاختيار · <kbd>Enter</kbd> للتالي</div>
+  </div>
+
+  <!-- ===== شاشة النتيجة ===== -->
+  <div class="screen" id="resultScreen">
+    <div class="card result">
+      <div class="ring" id="ring">
+        <div class="pct" id="resultPct">0%</div>
+        <div class="lbl">النتيجة</div>
+      </div>
+      <h2 id="resultTitle"></h2>
+      <p class="sub" id="resultSub"></p>
+      <div class="stats">
+        <div class="stat good"><div class="n" id="statCorrect">0</div><div class="t">صحيحة</div></div>
+        <div class="stat bad"><div class="n" id="statWrong">0</div><div class="t">خاطئة</div></div>
+        <div class="stat total"><div class="n" id="statTotal">0</div><div class="t">المجموع</div></div>
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn ghost" id="restartBtn">اختبار جديد</button>
+        <button class="nav-btn primary" id="retryWrongBtn">أعد الأخطاء فقط</button>
+      </div>
+      <div class="review" id="review"></div>
+    </div>
+  </div>
+
+</div>
+
+<script id="qdata" type="application/json">[{"ch":1,"q":"أيٌّ مما يلي من المفاهيم الأساسية في إدارة الشبكات؟","options":["الإدارة بحسب مفهوم التشغيل","الإدارة بحسب نظم التشغيل","الإدارة بحسب التجهيزات","الإدارة بحسب نوع الشبكة"],"answer":0,"exp":"المفهومان الأساسيان هما: الإدارة بحسب مفهوم التشغيل، والإدارة بحسب مفهوم التطوير والتخطيط المستقبلي."},{"ch":1,"q":"واحدة مما يلي ليست من مفهوم الإدارة بحسب مفهوم التشغيل:","options":["مراقبة الأداء","الأعطال","إضافة وسحب للتجهيزات","تحديث أنظمة التشكيل للتجهيزات المختلفة في الشبكة"],"answer":3,"exp":"مفهوم التشغيل = الأعمال اليومية (مراقبة الأداء والأعطال، إضافة وسحب التجهيزات). التحديث والتطوير طويل المدى يندرج تحت مفهوم التطوير والتخطيط."},{"ch":1,"q":"تُقسم إدارة الشبكات إلى كم قطاع وظيفي؟","options":["ثلاثة","أربعة","خمسة","ستة"],"answer":2,"exp":"خمسة قطاعات (FCAPS): إدارة الأعطال، التشكيل، المحاسبة، الأداء، الأمن."},{"ch":1,"q":"أي مما يلي من خطوات إتباع وجود عطل؟","options":["عزل المشكلة عبر استخدام أدوات تسمح بتشخيص العطل ومعرفة موقعه","حل المشكلة عبر تغيير التجهيزات أو إعادة إقلاعها أو إعادة برمجتها","تسجيل الإجراءات التي استُخدمت لاكتشاف وحل المشكلة","كل ما سبق"],"answer":3,"exp":"خطوات إدارة الأعطال الثلاث: عزل المشكلة، حل المشكلة، تسجيل الإجراءات."},{"ch":1,"q":"في شبكة مؤسسة يستخدم أحد الأشخاص الإنترنت لتحميل ملفات أفلام كبيرة لا علاقة لها بالعمل مما يعيق المستخدمين الآخرين.. إلى أي إدارة يتبع الإجراء؟","options":["إدارة المحاسبة","إدارة الأعطال","إدارة التشكيل","إدارة الأداء"],"answer":0,"exp":"إدارة المحاسبة تضمن استخدام الموارد بشكل منصف ومنع إساءة الاستخدام على حساب الآخرين."},{"ch":1,"q":"أي مما يلي من إدارة الأداء؟","options":["جمع معلومات الحسابات","تحليل المعلومات بهدف تحديد السويات المرجعية للأداء","الاستخدام الفعال للتجهيزات","حفظ نسخة عن أنظمة التشغيل والبرمجيات"],"answer":1,"exp":"إدارة الأداء: جمع معلومات الأداء، تحليلها لتحديد السويات المرجعية، وتعريف العتبات للمراقبة."},{"ch":1,"q":"من أهداف إدارة الأمن:","options":["التحكم بالولوج إلى عدد من الموارد كالشبكة والحواسيب المتصلة بها","المساعدة في اكتشاف ومنع الهجمات التي يمكن أن تخرّب أو تعطّل الشبكات والحواسيب","تعمل الاختراقات المحتملة والممكنة للشبكة","أ + ب معاً"],"answer":3,"exp":"هدفا إدارة الأمن: التحكم بالولوج للموارد، والمساعدة في اكتشاف ومنع الهجمات."},{"ch":1,"q":"الأمن الفيزيائي للشبكة يتضمن:","options":["منظومات المراقبة المرئية","الغرف المغلقة المزودة ببطاقات الدخول","أجهزة حماية كأسوار المعدّات","كل ما سبق (بهدف حصر الوصول الفيزيائي للمخوّلين)"],"answer":3,"exp":"الأمن الفيزيائي يشمل المراقبة المرئية والغرف المزودة ببطاقات الدخول لحصر الوصول بالأشخاص المخوّلين."},{"ch":1,"q":"من محددات التشكيل التي على مهندسي إدارة الشبكة الاحتفاظ بها:","options":["نسخة نظام التشغيل والبرمجيات الأساسية","عدد بوابات الشبكة وسرعاتها وأنواعها","عدد وحدات المعالجة وسرعاتها","كل ما سبق"],"answer":3,"exp":"محددات التشكيل: نسخة النظام، عدد البوابات وسرعاتها، وحدات المعالجة، الأقراص الصلبة، الذاكرة المتاحة."},{"ch":1,"q":"السوية التي لا يوجد فيها مراقبة للجهاز، وفي حال صدور إنذار سيتم تجاهله، هي:","options":["inactive (غير ناشط)","reactive (تفاعلي)","interactive (تفاعلي نشط)","proactive (استباقي)"],"answer":0,"exp":"inactive: لا مراقبة وأي إنذار يُتجاهَل."},{"ch":1,"q":"السوية التي تُراقب فيها المكوّنات وتُصدر المنظومة إنذاراً تلقائياً مع معلومات أولية واتخاذ إجراءات تلقائية، هي:","options":["inactive","reactive","interactive","proactive (استباقي)"],"answer":3,"exp":"proactive (استباقي): مراقبة + إنذار تلقائي + إجراءات تلقائية للحد من زمن التوقف."},{"ch":1,"q":"تركيب الإنذارات يُعرف أيضاً باسم:","options":["تحليل التوجهات","تحديد المسبب الأساسي للمشكلة (root cause analysis)","تقدير المخاطرة","سويات الأنشطة"],"answer":1,"exp":"تركيب الإنذارات = تحديد المسبب الأساسي (root cause analysis): تحويل عدة إنذارات إلى وصف للمشكلة الحقيقية."},{"ch":1,"q":"عند تجاوز نسبة استخدام دارة مزود الإنترنت عتبة %90 فهذا:","options":["يتطلب دراسة الاستخدام على المدى البعيد فقط","ينذر بحصول اختناقات وضياع في الرزم ويتطلب إجراءات فورية","حالة طبيعية لا تتطلب تدخلاً","يعني أن الدارة معطلة بالكامل"],"answer":1,"exp":"%80 → دراسة بعيدة المدى. %90 → إنذار باختناقات وضياع رزم ويتطلب إجراءات فورية."},{"ch":1,"q":"من الأعمال أثناء التغيير:","options":["مدى التغيير scope","تقدير المخاطرة risk assessment","التصديق والاختبار test and validation","كل ما سبق"],"answer":3,"exp":"أعمال التغيير تشمل: مدى التغيير، تقدير المخاطرة، التصديق والاختبار، التخطيط، إعادة برمجة الموجه."},{"ch":1,"q":"الشخص المسؤول عن تنسيق كافة تفاصيل إجرائيات التغيير هو:","options":["مراقب التغيير (change controller)","فريق التنفيذ","المدير","الوكيل"],"answer":0,"exp":"مراقب التغيير (change controller) ينسّق كافة تفاصيل الإجرائيات."},{"ch":1,"q":"فريق إدارة التغيير (change management team):","options":["يقبل أو يرفض طلبات التغيير بناءً على معايير كالجاهزية والأثر والكلفة","يتحقق من التفاصيل الفنية لعملية التغيير","ينفّذ التغيير بنفسه","يكتب الكود للتجهيزات"],"answer":0,"exp":"فريق إدارة التغيير يقبل/يرفض الطلبات بمعايير العمل، ولا يتحقق من التفاصيل الفنية (تلك مهمة الخبراء الفنيين)."},{"ch":1,"q":"المجموعة التي تراقب الشبكة وتحل المشكلات على مدار الساعة تُعرف باسم:","options":["NOC (مركز إدارة وتشغيل الشبكة)","NMS","SMI","MIB"],"answer":0,"exp":"NOC: Network Operation Center — يعمل 24/7 لمراقبة الشبكة وحل المشكلات."},{"ch":1,"q":"في حال لم ينتهِ التغيير خلال 45 دقيقة يجب العودة للوراء، علماً أن الاسترجاع يحتاج 15 دقيقة — هذا مثال على:","options":["الضوابط الزمنية لفريق التنفيذ","تقدير المخاطرة","مدى التغيير","تحليل التوجهات"],"answer":0,"exp":"مثال على الضوابط الزمنية ومعايير العودة للوراء التي يلتزم بها فريق التنفيذ."},{"ch":2,"q":"يرتبط SNMP تقليدياً بإدارة:","options":["التجهيزات الشبكية وبالذات الموجّهات","قواعد البيانات فقط","أنظمة التشغيل فقط","الطابعات فقط"],"answer":0,"exp":"يرتبط تقليدياً بالتجهيزات الشبكية والموجّهات، لكنه يُستخدم أيضاً لإدارة أنظمة وبرمجيات متنوعة."},{"ch":2,"q":"الدور الأساسي لنظام إدارة الشبكة هو:","options":["جمع المعلومات من الوكلاء وإيصالها للمديرين، واستقبال الرسائل واتخاذ الإجراءات","تخزين البيانات فقط","تشفير الشبكة فقط","توجيه الرزم فقط"],"answer":0,"exp":"دورا النظام: جمع المعلومات وإيصالها، واستقبال الرسائل واتخاذ الإجراءات اللازمة."},{"ch":2,"q":"طريقة السحب التي يسأل فيها المدير الوكيل عن معلومة ويحصل على إجابة تُعرف بـ:","options":["poll","trap","set","get-bulk"],"answer":0,"exp":"poll = السحب: المدير يسأل والوكيل يجيب. أما trap فيرسلها الوكيل مبادرةً."},{"ch":2,"q":"الرسالة التي يرسلها الوكيل للمدير بشكل متزامن ومبادَر منه (ليست جواباً على سؤال) تُسمى:","options":["poll","trap","response","query"],"answer":1,"exp":"trap (الفخ) = الوكيل يبادر بإرسالها عند حدوث شيء، ولا تكون جواباً على سؤال من المدير."},{"ch":2,"q":"الوثائق التي تصف البروتوكولات المعيارية في عالم IP تُسمى:","options":["RFC (Request For Comment)","MIB","SMI","ASN.1"],"answer":0,"exp":"RFC: Request For Comment — وثائق توصيف البروتوكولات المعيارية."},{"ch":2,"q":"النسخة الأولى من البروتوكول SNMPv1 معرّفة في الوثيقة:","options":["RFC 1157","RFC 3416","RFC 1213","RFC 2021"],"answer":0,"exp":"SNMPv1 معرّفة في RFC 1157، ولا تزال النسخة الأساسية لدى كثير من المصنّعين."},{"ch":2,"q":"النسخة الثالثة SNMPv3 اكتملت في عام:","options":["1990","1998","2002","2010"],"answer":2,"exp":"SNMPv3 اكتملت عام 2002، وتركّز على الأمن، وهي تكملة للإصدارات السابقة."},{"ch":2,"q":"الوكيل (Agent) في SNMP هو:","options":["مخدم تعمل عليه المنظومات الإدارية","طبقة برمجية متوضّعة ضمن التجهيزات التي تُدار (مبدّلات، موجّهات...)","بروتوكول النقل","قاعدة بيانات مركزية"],"answer":1,"exp":"الوكيل طبقة برمجية ضمن التجهيزات المُدارة، مسؤولة عن المعلومات والتحقق من الوصول إليها."},{"ch":2,"q":"المدير (Manager / NMS) في SNMP هو:","options":["طبقة برمجية ضمن التجهيزات","مخدم تعمل عليه المنظومات البرمجية المسؤولة عن تحقيق المهام الإدارية","الوسط الناقل","نوع من الرزم"],"answer":1,"exp":"المدير = محطة الإدارة NMS، مخدم تعمل عليه المنظومات الإدارية."},{"ch":2,"q":"بنية تعريف المعلومات اللازمة لإدارة التجهيزات والتي يتم عبرها تبادل البيانات تُسمى:","options":["SMI (بنية معلومات الإدارة)","MIB","RFC","BER"],"answer":0,"exp":"SMI: Structure of Management Information — بنية تعريف المعلومات المُدارة."},{"ch":2,"q":"قاعدة البيانات التي تتجمع فيها الأغراض التي يتابعها الوكيل تُسمى:","options":["SMI","MIB (Management Information Base)","NMS","NOC"],"answer":1,"exp":"MIB: Management Information Base — قاعدة بيانات الأغراض المُدارة لدى الوكيل."},{"ch":3,"q":"يستخدم SNMP بروتوكول النقل:","options":["TCP","UDP","ICMP","ARP"],"answer":1,"exp":"يستخدم SNMP بروتوكول UDP لنقل المعلومات بين المديرين والوكلاء."},{"ch":3,"q":"يُستخدم UDP بدلاً من TCP بسبب:","options":["متصل دائماً","غير متصل","موثوق","يعطي تأكيد لوصول أو عدم وصول الرزم"],"answer":1,"exp":"UDP غير متصل (connectionless) → لا حاجة لتأسيس اتصال، وأداؤه أعلى وكلفته أقل من TCP."},{"ch":3,"q":"لماذا اختير UDP رغم عدم موثوقيته؟ (السبب الأهم)","options":["موضوع الأداء فقط","طبيعة التطبيق: تزداد الحاجة للنظام وقت الاختناق، ووثوقية TCP تزيد الاختناق","لأنه أقدم","لأنه أكثر أماناً"],"answer":1,"exp":"السبب الأهم طبيعة التطبيق: إعادة إرسال TCP وقت الاختناق تسبب اختناقات إضافية يسببها نظام الإدارة نفسه."},{"ch":3,"q":"البوابة المستخدمة لإرسال واستقبال رسائل السحب من الوكيل هي:","options":["161","162","80","443"],"answer":0,"exp":"البوابة 161 لرسائل السحب، والبوابة 162 لاستقبال رسائل trap."},{"ch":3,"q":"البوابة المخصّصة لاستقبال رسائل من نوع trap هي:","options":["161","162","21","23"],"answer":1,"exp":"البوابة 162 مخصّصة لاستقبال رسائل trap."},{"ch":3,"q":"يعتمد SNMP مفهوم المجموعات (Communities) من أجل:","options":["تحقيق الثقة بين المديرين أنفسهم","تحقيق الثقة بين المديرين والوكلاء","تحقيق الثقة بين الوكلاء فقط","جميع ما سبق"],"answer":1,"exp":"يعتمد SNMP على مفهوم المجموعات لتحقيق الثقة بين المديرين والوكلاء."},{"ch":3,"q":"صح أو خطأ: تتضمن كل رسالة واردة إلى الوكيل اسم المجموعة التي ينتمي إليها مرسل الرسالة.","options":["صح","خطأ"],"answer":0,"exp":"صح — يتضمن كل رسالة اسم المجموعة، ويقارنه الوكيل مع العملية المطلوبة."},{"ch":3,"q":"صح أو خطأ: المدير الذي ينتمي إلى مجموعة trap يحق له استقبال رسائل trap المرسلة من الوكيل.","options":["صح","خطأ"],"answer":0,"exp":"صح — مجموعة trap تخوّل المدير استقبال رسائل trap."},{"ch":3,"q":"صح أو خطأ: كلمة السر (اسم المجموعة) في SNMPv1 مشفّرة.","options":["صح","خطأ"],"answer":1,"exp":"خطأ — اسم المجموعة يُستخدم ككلمة سر وهو غير مشفّر، لذا الحصول عليه سهل جداً."},{"ch":3,"q":"القيم الافتراضية لإعدادات المصنّعين هي:","options":["public لمجموعة القراءة و private لمجموعة القراءة والكتابة","admin / root","user / pass","read / write"],"answer":0,"exp":"public لمجموعة القراءة، private لمجموعة القراءة والكتابة — وأغلب المديرين ينسون تغييرها."},{"ch":3,"q":"مشكلة كلمة السر غير المشفّرة غير موجودة في:","options":["SNMPv1","SNMPv2","SNMPv3","لا يوجد حل لها"],"answer":2,"exp":"SNMPv3 يعتمد على اتصال آمن بين تجهيزات SNMP المختلفة، فلا تظهر هذه المشكلة."},{"ch":3,"q":"لتجنب اختراق عبر SNMP يتم:","options":["تحديد بوابات مثل 161 لتمرير الحركة من عنوان نظام الإدارة","تحديد البوابة 162 حصراً لتوجيه حركة UDP الصادرة من الحواسب قيد المراقبة","لا جدوى من هذه الإجراءات ضد المستخدمين المحليين","كل ما سبق صحيح"],"answer":3,"exp":"التصفية على البوابات 161 و162 مفيدة، لكن لا فائدة منها ضد المستخدمين المحليين أو البرمجيات المسيئة داخل الشبكة."},{"ch":3,"q":"أين تُستخدم ASN.1؟","options":["في المترجمات","في الاتصالات والشبكات الحاسوبية وخاصة التشفير","في أنظمة التشغيل فقط","في قواعد البيانات فقط"],"answer":1,"exp":"ASN.1 لغة وصف واجهة قياسية، تُستخدم في الاتصالات والشبكات وخاصة التشفير."},{"ch":3,"q":"تُمثّل معلومات الإدارة على شكل أغراض مُدارة حسب الوثيقة:","options":["RFC 1155","RFC 1157","RFC 3411","RFC 2021"],"answer":0,"exp":"الأغراض المُدارة (Managed Objects) معرّفة حسب RFC 1155."},{"ch":3,"q":"قواعد الترميز الأساسية التي تحوّل نسخة الغرض إلى سلسلة محارف هي:","options":["BER (Basic Encoding Rules)","ASN.1","SMI","MIB"],"answer":0,"exp":"BER: Basic Encoding Rules — قواعد ترميز الأغراض لتبادلها عبر الشبكة."},{"ch":3,"q":"العقدة التي ليس لها أبناء في شجرة الأسماء تُسمى:","options":["الجذر (root)","الشجرة الجزئية (subtree)","الورقة (leaf) — وفيها تتوضّع الأغراض","العقدة الأم"],"answer":2,"exp":"الورقة (leaf) لا أبناء لها، وفيها تتوضّع الأغراض الإدارية."},{"ch":3,"q":"اسم الشجرة الجزئية internet هو:","options":["1.3.6.1","1.3.6.1.2","1.3.6.1.4.1","1.3.6.1.2.1"],"answer":0,"exp":"internet = 1.3.6.1 = iso.org.dod.internet."},{"ch":3,"q":"الرقم المخصّص لشركة CISCO من قبل IANA هو:","options":["1","6","9","11"],"answer":2,"exp":"رقم CISCO هو 9، فيكون اسم أغراضها مسبوقاً بـ 1.3.6.1.4.1.9."},{"ch":3,"q":"الشجرة الفرعية private تحتوي على شجرة جزئية واحدة هي:","options":["mgmt","enterprises","directory","experimental"],"answer":1,"exp":"private تحتوي على enterprises، تستخدمها الشركات لتعريف أنماطها الخاصة."},{"ch":3,"q":"الفرع mgmt في شجرة internet يتضمن:","options":["توصيف الأغراض المعيارية المدعومة من كل التجهيزات المتوافقة","الأغراض قيد الاختبار","أغراض الشركات الخاصة","أغراضاً غير مستخدمة"],"answer":0,"exp":"mgmt يتضمن الأغراض المعيارية المدعومة من كافة التجهيزات المتوافقة مع البروتوكول."},{"ch":3,"q":"قاعدة المعلومات MIB-II:","options":["جزء من معيار snmp الزامية فيه","إعطاء معلومات دقيقة متعلقة بـ TCP/IP","إعطاء معلومات عامة متعلقة بـ TCP/IP","تتضمن كافة المعلومات التي يمكن لأي مصنع تجهيزات استخدامها"],"answer":2,"exp":"MIB-II معيارية تعطي معلومات عامة متعلقة ببروتوكولات TCP/IP، ولا تتضمن كل ما يمكن لأي مصنّع استخدامه (تلك مهمة enterprise mib)."},{"ch":3,"q":"قاعدة المعلومات MIB-II معرّفة في الوثيقة:","options":["RFC 1213","RFC 1155","RFC 1157","RFC 2021"],"answer":0,"exp":"MIB-II معرّفة في RFC 1213 (RFC1213-MIB)."},{"ch":3,"q":"إذا كان لدى الموجّه ست بوابات، فإن جدول ifTable سيحتوي على:","options":["سطر واحد","ثلاثة أسطر","ستة أسطر","اثني عشر سطراً"],"answer":2,"exp":"كل بوابة تمثل سطراً، فست بوابات = ستة أسطر في ifTable."},{"ch":3,"q":"الغرض ifIndex هو غرض:","options":["للقراءة والكتابة","للقراءة فقط (read-only)","للكتابة فقط","غير قابل للوصول"],"answer":1,"exp":"ifIndex للقراءة فقط: يقرأ المدير القيمة ولا يعدّلها."},{"ch":3,"q":"من مشكلات SNMP ونقاط الضعف:","options":["ضعف عملية التحقق من الهوية → انعدام الثقة","الأغراض متاحة للقراءة فقط ولا يمكن تعديلها غالباً","العمليات للمراقبة والمتابعة وليست للتحكم","كل ما سبق"],"answer":3,"exp":"مشكلات SNMP: ضعف التحقق، الأغراض للقراءة، العمليات للمراقبة لا التحكم، لا تخاطب بين الوكلاء."},{"ch":3,"q":"صح أو خطأ: يمكن إعادة إقلاع جهاز شبكي باستخدام SNMP.","options":["صح","خطأ"],"answer":1,"exp":"خطأ — العمليات للمراقبة والمتابعة وليست للتحكم، فلا يمكن إعادة الإقلاع عبر SNMP."},{"ch":3,"q":"التخاطب بين الوكلاء في SNMP يتم:","options":["مباشرةً بين الوكلاء","عن طريق المدير فقط","عبر البوابة 161","لا يوجد تخاطب إطلاقاً"],"answer":1,"exp":"لا يوجد تخاطب مباشر بين الوكلاء؛ التخاطب الوحيد الممكن عن طريق المدير."},{"ch":4,"q":"تصدر عملية get من نظام الإدارة وتُرسل إلى:","options":["الوكيل","المدير","الوكيل والمدير معاً","غير ذلك"],"answer":0,"exp":"عملية get تصدر من نظام الإدارة (المدير) وتُرسل إلى الوكيل الذي يعالجها ويرد بـ getresponse."},{"ch":4,"q":"يحتاج البرنامج المنفّذ لعملية get إلى كم وسيط؟","options":["وسيط واحد","وسيطين","ثلاثة وسائط","أربعة وسائط"],"answer":2,"exp":"ثلاثة وسائط: اسم الجهاز المطلوب الاتصال به، اسم الجماعة، اسم الغرض."},{"ch":4,"q":"يحتاج البرنامج المنفّذ لعملية get إلى وسائط مثل:","options":["اسم الجهاز المطلوب الاتصال به","اسم الجماعة التي ينتمي إليها المدير","اسم الغرض الذي نريد الحصول على قيمته","كل ما سبق"],"answer":3,"exp":"الوسائط الثلاثة: اسم الجهاز، اسم الجماعة (المجموعة)، اسم الغرض."},{"ch":4,"q":"الرسالة التي يرسلها الوكيل كجواب على طلب get تُسمى:","options":["trap","getresponse","getnext","report"],"answer":1,"exp":"getresponse: الجواب الذي يبادر به الوكيل بعد نجاحه في جمع المعلومات المطلوبة."},{"ch":4,"q":"من أهم ميزات ethereal أنه:","options":["يعرّف قيمة x لمعرّف الغرض المُدار","يحدد قيمة y لرقم النسخة من هذا الغرض","قادر على التعرّف على نسخة snmp المستخدمة ورمز الخطأ","يحدد المجموعة الخاصة بكل جهاز"],"answer":2,"exp":"ethereal يتعرّف على نسخة SNMP المستخدمة ورمز الخطأ عند وجوده، ويُظهر أن الكلمات غير مشفّرة."},{"ch":4,"q":"طريقة depth-first تعمل مع تعليمة:","options":["get","getnext","getbulk","لا شيء مما سبق"],"answer":1,"exp":"depth-first هي طريقة استكشاف الشجرة التي تتبعها عملية getnext للتجوّل أبجدياً."},{"ch":4,"q":"البرنامج الذي ينفّذ سلسلة getnext تلقائياً هو:","options":["snmpget","snmpwalk","snmpset","snmpbulkget"],"answer":1,"exp":"snmpwalk ينفّذ سلسلة getnext تلقائياً لاستكشاف فرع من الشجرة."},{"ch":4,"q":"صح أو خطأ: قد لا يستطيع الوكيل أن يعيد كافة الأجوبة المطلوبة في getbulk.","options":["صح","خطأ"],"answer":0,"exp":"صح — إن لم يستطع، يعيد رسالة لا تحتوي خطأ بل أكبر قدر ممكن من المعلومات."},{"ch":4,"q":"صح أو خطأ: في getbulk لا يعيد الوكيل رسالة خطأ بل يعيد أكبر قدر ممكن من المعلومات.","options":["صح","خطأ"],"answer":0,"exp":"صح — getbulk يعيد أكبر قدر ممكن بدل إرجاع خطأ."},{"ch":4,"q":"تحتاج عملية getbulk إلى الوسيطين:","options":["scope و risk","nonrepeaters و max-repetitions","public و private","get و set"],"answer":1,"exp":"getbulk تحتاج nonrepeaters (N: عدد الأغراض غير الجدولية) و max-repetitions (M: عدد المحاولات للأغراض الجدولية)."},{"ch":4,"q":"في تعليمة set:","options":["يمكن تعديل أكثر من غرض في آن واحد","لا تغيير لقيمة الأغراض المُدارة","لا تنشئ سطراً جديداً في جدول","كل ما سبق"],"answer":0,"exp":"set يمكنها تعديل أكثر من غرض في آن واحد، وتغيير قيمة الأغراض، وإنشاء سطر جديد."},{"ch":4,"q":"أي مجموعة يستخدم في snmp لتعديل قيمة؟","options":["مجموعة القراءة public","مجموعة القراءة والكتابة private","مجموعة trap","لا شيء مما سبق"],"answer":1,"exp":"set يحتاج مجموعة القراءة والكتابة (private)، بينما get تكفيها القراءة (public)."},{"ch":4,"q":"رسالة الخطأ التي تُعاد عند نجاح التنفيذ وبدون مشكلات هي:","options":["noError","tooBig","noSuchName","genErr"],"answer":0,"exp":"noError (0): تم التنفيذ بنجاح."},{"ch":4,"q":"الخطأ الذي يُعاد عندما لا يجد الوكيل غرضاً يطابق الاسم في الطلب هو:","options":["tooBig","noSuchName","badValue","readOnly"],"answer":1,"exp":"noSuchName: لا يوجد غرض يطابق الاسم الموجود في الطلب."},{"ch":4,"q":"الخطأ الذي يُعاد عندما تكون الإجابة أكبر من أن تُضمَّن في الرسالة هو:","options":["tooBig","genErr","noAccess","wrongType"],"answer":0,"exp":"tooBig: الإجابة أكبر من أن تُضمَّن ضمن الرسالة."},{"ch":4,"q":"الخطأ الذي يبدأ ترقيمه من 6 ويستخدم في SNMPv2 عند محاولة تغيير متحول له حالة not-accessible هو:","options":["noError","noAccess","tooBig","badValue"],"answer":1,"exp":"noAccess (6): من أخطاء SNMPv2 الإضافية، عند محاولة تغيير متحول not-accessible."},{"ch":4,"q":"عملية trap هي طريقة متاحة للوكيل بهدف:","options":["إخبار المدير في حال حدوث شيء ما","طلب معلومة من المدير","تعديل قيمة غرض","الاتصال بوكيل آخر"],"answer":0,"exp":"trap: الوكيل يبادر بإخبار المدير عند حدوث شيء، دون انتظار جواب."},{"ch":4,"q":"العملية التي أُضيفت في SNMPv2 بهدف إعلام الوكيل بوصول رسالة trap (مفيدة عند تعدد أنظمة الإدارة) هي:","options":["report","inform","getbulk","set"],"answer":1,"exp":"inform: أُضيفت في SNMPv2 لإعلام الوكيل بوصول رسالة trap، مفيدة عند وجود أكثر من نظام إدارة."},{"ch":4,"q":"العملية التي تُستخدم في SNMPv3 للسماح للوكلاء بالتخاطب وتبادل تقارير مشكلات معالجة الرسائل هي:","options":["trap","inform","report","getnext"],"answer":2,"exp":"report: جزء من SNMPv3، تسمح للوكلاء بالتخاطب لتبادل تقارير مشكلات معالجة رسائل SNMP."},{"ch":4,"q":"رسالة notification:","options":["شبيهة برسالة trap وتشبه في صيغتها رسائل get و set","مختلفة كلياً عن trap","تُرسل من المدير للوكيل","لا علاقة لها بـ SNMPv2"],"answer":0,"exp":"notification شبيهة بـ trap، والفرق أنها تشبه في صيغتها الرسائل التي يولّدها get و set."},{"ch":5,"q":"الهدف الأساسي من الإصدار الثالث SNMPv3 هو:","options":["زيادة السرعة","إضافة آليات الأمن والحماية","تقليل عدد الرزم","إلغاء الوكلاء"],"answer":1,"exp":"SNMPv3 يهدف أساساً لإضافة آليات الأمن والحماية، وهو تكملة للإصدارات السابقة."},{"ch":5,"q":"صح أو خطأ: SNMPv3 إصدار جديد قائم بحد ذاته ومنفصل عن الإصدارات السابقة.","options":["صح","خطأ"],"answer":1,"exp":"خطأ — SNMPv3 تكملة للإصدارات السابقة وليس إصداراً مستقلاً قائماً بذاته."},{"ch":5,"q":"الخدمات الأمنية الأساسية الثلاث في SNMPv3 هي:","options":["التحقق من الهوية، الخصوصية، التحكم بالنفاذ","التشفير، الضغط، التوجيه","القراءة، الكتابة، الحذف","get، set، trap"],"answer":0,"exp":"الخدمات الثلاث: التحقق من الهوية (Authentication)، الخصوصية (Privacy)، التحكم بالنفاذ (Access Control)."},{"ch":5,"q":"خوارزميات التحقق من الهوية المعتمدة في SNMPv3 هي:","options":["MD5 أو SHA","DES","RSA","AES"],"answer":0,"exp":"التحقق من الهوية يقوم على MD5 أو SHA، أما الخصوصية فتعتمد DES للتشفير."},{"ch":5,"q":"خوارزمية التشفير المستخدمة للخصوصية في SNMPv3 هي:","options":["MD5","SHA","DES","BER"],"answer":2,"exp":"الخصوصية تعتمد خوارزمية DES للتشفير لضمان السرية."},{"ch":5,"q":"مفهوم صاحب العلاقة (principal) هو:","options":["الجهة التي لصالحها تُحقَّق الوظائف الأمنية (شخص/مجموعة/تطبيق)","نوع من الرزم","بروتوكول نقل","قاعدة بيانات"],"answer":0,"exp":"principal: صاحب العلاقة، الجهة التي لصالحها تُحقَّق الوظائف، ويرسل تعليمات SNMP للوكلاء من محطة الإدارة."},{"ch":5,"q":"من أجزاء المحرك الأساسي في snmp: الموزّع (Dispatcher) ومهمته:","options":["تبادل الرسائل بالاتجاهين مع الكيانات الأخرى","إعداد الرسائل واستخلاص البيانات الواردة","دعم وظائف التحقق من الهوية والخصوصية","التحكم بالنفاذ لقاعدة المعلومات"],"answer":0,"exp":"الموزّع (Dispatcher): تبادل الرسائل (إرسال واستقبال) مع الكيانات الأخرى وتحديد نسخة الإصدار."},{"ch":5,"q":"يتكون المحرك الأساسي SNMP engine من كم جزء؟","options":["جزءين","ثلاثة أجزاء","أربعة أجزاء","خمسة أجزاء"],"answer":2,"exp":"أربعة أجزاء: Dispatcher، Message Processing، Security، Access Control."},{"ch":5,"q":"المنظومة الجزئية المسؤولة عن إعداد الرسائل للإرسال واستخلاص البيانات من الواردة هي:","options":["الموزّع","منظومة معالجة الرسائل (Message Processing Subsystem)","المنظومة الأمنية","منظومة التحكم بالنفاذ"],"answer":1,"exp":"منظومة معالجة الرسائل: تُعدّ الرسائل للإرسال وتستخلص البيانات من الواردة، ويمكن أن تحتوي كتلة لكل إصدار."},{"ch":5,"q":"مسؤولية المنظومة الجزئية للتحكم بالنفاذ هي:","options":["تبادل الرسائل","تخصيص كتلة لكل إصدار","التحكم بالنفاذ إلى أغراض قاعدة المعلومات الإدارية","التشفير"],"answer":2,"exp":"منظومة التحكم بالنفاذ: تتحكم بالنفاذ إلى أغراض قاعدة المعلومات (مثل السماح بقراءة الكل وتعديل جزء محدود)."},{"ch":5,"q":"عدد تطبيقات SNMPv3 المعرّفة هو:","options":["ثلاثة","أربعة","خمسة","ستة"],"answer":2,"exp":"خمسة تطبيقات: command generator، command responder، notification originator، notification receiver، proxy forwarder."},{"ch":5,"q":"التطبيق المسؤول عن توليد تعليمات get, getnext, getbulk, set هو:","options":["command generator","command responder","notification originator","proxy forwarder"],"answer":0,"exp":"command generator: يولّد التعليمات ويعالج الأجوبة، يحتاجه نظام الإدارة."},{"ch":5,"q":"التطبيق المسؤول عن إرسال الإجابات للتعليمات (جزء من الوكيل) هو:","options":["command generator","command responder","notification receiver","proxy forwarder"],"answer":1,"exp":"command responder: يرسل الإجابات للتعليمات، موجود في الكيانات المتوضّعة على التجهيزات المُدارة."},{"ch":5,"q":"المنهجية الأمنية المستخدمة في الإصدار الثالث هي:","options":["VACM","USM (User-based Security Model)","DES","BER"],"answer":1,"exp":"USM: User-based Security Model — المنهجية الأمنية في SNMPv3 (قيمة snmpSecurityModel)."},{"ch":5,"q":"المتحول snmpEngineID يُستخدم بهدف:","options":["التعريف وليس العنونة","العنونة وليس التعريف","التشفير","التوجيه"],"answer":0,"exp":"snmpEngineID: معرّف وحيد لمحرك SNMP بهدف التعريف وليس العنونة (RFC 3411)."},{"ch":5,"q":"سويات الأمن في snmpSecurityLevel مرتبة تصاعدياً هي:","options":["noAuthNoPriv ثم authNoPriv ثم authPriv","authPriv ثم authNoPriv ثم noAuthNoPriv","noAuth ثم Priv ثم Auth","لا يوجد سويات"],"answer":0,"exp":"تصاعدياً: noAuthNoPriv (بلا تحقق ولا خصوصية) ← authNoPriv (تحقق بلا خصوصية) ← authPriv (تحقق مع خصوصية)."},{"ch":5,"q":"السوية authPriv تعني:","options":["بلا تحقق ولا خصوصية","تحقق من الهوية بلا خصوصية","تحقق من الهوية مع خصوصية","خصوصية بلا تحقق"],"answer":2,"exp":"authPriv: تحقق من الهوية مع خصوصية (أعلى سوية أمن)."},{"ch":5,"q":"المتحول snmpAdminString يصل طوله حتى:","options":["64 ثمانية","128 ثمانية","255 ثمانية","512 ثمانية"],"answer":2,"exp":"snmpAdminString: سلسلة ثمانيات تتضمن معلومات إدارية، طولها حتى 255 ثمانية كحد أقصى."},{"ch":5,"q":"الهدف من RMON هو:","options":["تركيز SNMP على حالة كل جهاز على حدة فقط","إضافة وظائف للتعامل مع الشبكة ككل عبر مجموعة جديدة من المتحولات","تغيير بروتوكول النقل","إلغاء قاعدة MIB"],"answer":1,"exp":"RMON يعالج محدودية SNMP (تركيزه على كل جهاز منفرداً) بإضافة وظائف للتعامل مع الشبكة عبر قواعد معلومات جديدة."},{"ch":5,"q":"تنقسم قاعدة معلومات RMON إلى كم مجموعة؟","options":["خمس","سبع","تسع","عشر"],"answer":2,"exp":"تسع مجموعات: statistics, history, alarm, hosts, hostTopN, matrix, filter, capture, event."},{"ch":5,"q":"مجموعة RMON التي تحتفظ بنماذج الإحصائيات الدورية وتخزّنها للاستخدام لاحقاً هي:","options":["statistics","history (الأرشيف)","alarm","matrix"],"answer":1,"exp":"history: الأرشيف — يحتفظ بالإحصائيات الدورية ويخزّنها للاستخدام لاحقاً."},{"ch":5,"q":"مجموعة RMON التي تسمح بتعيين فترات زمنية لأخذ العينات ومقارنة العتبات المرتفعة والمنخفضة هي:","options":["statistics","alarm (الإنذار)","filter","capture"],"answer":1,"exp":"alarm (الإنذار): تعيين فترات أخذ العينات ومقارنة العتبات المرتفعة/المنخفضة."},{"ch":5,"q":"النسخة الثانية RMON2 معرّفة في الوثيقة:","options":["RFC 1213","RFC 2021","RFC 1157","RFC 1514"],"answer":1,"exp":"RMON2 معرّفة في RFC 2021، أضافت عشر مجموعات للعمل على مستوى التطبيقات."},{"ch":5,"q":"RMON الأولى تعمل على المستوى الفيزيائي (السوية 1 و2)، أما RMON2 فتضيف العمل على مستوى:","options":["الوسط الناقل","التطبيقات (السويات الأعلى)","الكهرباء","التبريد"],"answer":1,"exp":"RMON2 أضافت مجموعات للحصول على معلومات الشبكة على مستوى التطبيقات (السويات الأعلى)."},{"ch":6,"q":"تُعرّف إدارة الأداء على أنها:","options":["عملية قياس أداء كافة المكونات ضمن شبكة معطيات","عملية تشفير البيانات","عملية توجيه الرزم","عملية حذف الأخطاء"],"answer":0,"exp":"إدارة الأداء: قياس أداء المكونات لإيجاد الاستخدام الحالي وتحديد نقاط الاختناق وعزل الأخطاء."},{"ch":6,"q":"حساب نسبة استخدام الدارة (utilization) يعتمد على الأغراض:","options":["ifInOctets و ifOutOctets و ifSpeed","ifIndex و ifDescr","ifInErrors فقط","ipInHdrErrors"],"answer":0,"exp":"الاستخدام يعتمد على ifInOctets و ifOutOctets (الثمانيات) و ifSpeed (سرعة الوسط)."},{"ch":6,"q":"في الوصلات التزامنية الكاملة (Full-Duplex Point to Point) يمكن أن يتجاوز الاستخدام:","options":["%50","%80","%100","%90"],"answer":2,"exp":"في Full-Duplex قد يتجاوز الاستخدام %100 لوجود حركة عالية في الاتجاهين، لذا نأخذ الأكبر بين الاتجاهين."},{"ch":6,"q":"طريقة حساب الاستخدام تُحدَّد بحسب نوع البوابة الذي يُعرف من الغرض:","options":["ifType","ifSpeed","ifIndex","ifDescr"],"answer":0,"exp":"ifType يحدّد نوع البوابة وبالتالي الصيغة المناسبة لحساب الاستخدام."},{"ch":6,"q":"الأغراض المرتبطة بالاختناقات (الرزم المرفوضة رغم خلوها من الأخطاء) هي:","options":["ifInErrors / ifOutErrors","ifInDiscards / ifOutDiscards","ifInOctets / ifOutOctets","ifIndex"],"answer":1,"exp":"ifInDiscards و ifOutDiscards: عدد الرزم المرفوضة رغم خلوها من الأخطاء (السبب الأهم امتلاء الـ buffer)."},{"ch":6,"q":"السبب الأهم لرفض الرزم في الاختناقات هو:","options":["وجود أخطاء في الرزم","عدم وجود مكان في الذاكرة التخزينية (buffer)","ضعف الإشارة","انقطاع الكهرباء"],"answer":1,"exp":"السبب الأهم: عدم وجود مكان في الـ buffer للاحتفاظ بالرزم لحين طلبها، أو انشغال النظام بأعمال أخرى."},{"ch":6,"q":"الغرض الذي يدل ازدياد قيمته على مشكلة في الأداء (عدد الرزم المنتظرة في رتل البوابة) هو:","options":["ifOutQLen","ifSpeed","ifIndex","ifInErrors"],"answer":0,"exp":"ifOutQLen: عدد الرزم المنتظرة في رتل الانتظار — ازدياده مؤشر على مشكلة في الأداء."},{"ch":6,"q":"معدل الأخطاء وحده لا معنى له ما لم يُقارن بـ:","options":["حجم البيانات المارّة (معدل الرزم)","عدد البوابات","سرعة المعالج","نوع الكابل"],"answer":0,"exp":"نحسب نسبة الخطأ = معدل الخطأ ÷ معدل الرزم، فالرقم المطلق وحده لا معنى له."},{"ch":6,"q":"حركة البث (broadcast) على المقطع الشبكي:","options":["تصل إلى جهاز واحد محدد","تصل إلى كافة الأجهزة وتفرض عبئاً على معالجتها","لا تؤثر على الأداء","تُحذف تلقائياً"],"answer":1,"exp":"حركة البث تصل لكافة الأجهزة وتفرض عبئاً على معالجتها، لذا يؤثر نوعها على الأداء."},{"ch":6,"q":"قاعدة موارد الحاسوب (Host Resources MIB) معرّفة في الوثيقة:","options":["RFC 1514","RFC 2021","RFC 1157","RFC 1213"],"answer":0,"exp":"Host Resources MIB معرّفة في RFC 1514، تتضمن معلومات أنظمة التشغيل."},{"ch":6,"q":"المجموعة الخاصة بمتحولات نظام التشغيل (uptime، التاريخ، مستخدمو النظام) في قاعدة موارد الحاسوب هي:","options":["hrSystem","hrStorage","hrDevice","hrSWRun"],"answer":0,"exp":"hrSystem: متحولات نظام التشغيل (uptime، التاريخ، مستخدمو النظام، إجرائيات النظام)."},{"ch":6,"q":"أهم استخدامات قاعدة موارد الحاسوب هو:","options":["توجيه الرزم","تقديم الدعم الفني للمستخدمين في اكتشاف الأعطال","تشفير البيانات","حساب السرعة"],"answer":1,"exp":"أهم استخداماتها: تقديم الدعم الفني للمستخدمين في اكتشاف الأعطال."},{"ch":6,"q":"الفرق الجوهري بين أخطاء RMON وأخطاء MIB-II:","options":["أخطاء RMON فيزيائية متعلقة بالوسط الناقل، وأخطاء MIB-II على مستويات أعلى","لا فرق بينهما","أخطاء RMON على مستويات أعلى","كلاهما يقيس نفس الشيء"],"answer":0,"exp":"أخطاء RMON فيزيائية (الوسط الناقل)، بينما أخطاء MIB-II Interfaces على مستويات أعلى (IP, ICMP, TCP, UDP, EGP)."}]</script>
+<script>
+const ALL_QUESTIONS = JSON.parse(document.getElementById('qdata').textContent);
+const CH_NAMES = {1:"الفصل 1 · تعريف إدارة الشبكات",2:"الفصل 2 · مدخل إلى SNMP",3:"الفصل 3 · تفاصيل SNMP",4:"الفصل 4 · عمليات SNMP",5:"الفصل 5 · تطورات SNMP",6:"الفصل 6 · أمثلة على الاستخدام"};
+
+// ===== حالة الإعداد =====
+let cfg = { chapters:'all', count:30, mode:'instant' };
+let session = { questions:[], idx:0, answers:[], score:0 };
+
+// --- اختيار الفصول ---
+const chapterChips = document.getElementById('chapterChips');
+chapterChips.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  const v = chip.dataset.ch;
+  if(v==='all'){
+    chapterChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on'); cfg.chapters='all';
+  } else {
+    chapterChips.querySelector('[data-ch="all"]').classList.remove('on');
+    chip.classList.toggle('on');
+    const sel = [...chapterChips.querySelectorAll('.chip.on')].map(c=>c.dataset.ch).filter(x=>x!=='all');
+    if(sel.length===0){ chapterChips.querySelector('[data-ch="all"]').classList.add('on'); cfg.chapters='all'; }
+    else cfg.chapters = sel.map(Number);
+  }
+  updateCountHints();
+});
+
+// --- عدد الأسئلة ---
+const countChips = document.getElementById('countChips');
+countChips.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  countChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on');
+  cfg.count = chip.dataset.count==='all' ? 'all' : Number(chip.dataset.count);
+});
+
+// --- النمط ---
+const modeChips = document.getElementById('modeChips');
+modeChips.addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  modeChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on'); cfg.mode = chip.dataset.mode;
+});
+
+function poolFor(chapters){
+  return chapters==='all' ? ALL_QUESTIONS.slice() : ALL_QUESTIONS.filter(q=>chapters.includes(q.ch));
+}
+function updateCountHints(){
+  const n = poolFor(cfg.chapters).length;
+  countChips.querySelector('[data-count="all"]').innerHTML = 'الكل<small>'+n+'</small>';
+}
+updateCountHints();
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// ===== بدء الاختبار =====
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  let pool = shuffle(poolFor(cfg.chapters));
+  const n = cfg.count==='all' ? pool.length : Math.min(cfg.count, pool.length);
+  // خلط الخيارات داخل كل سؤال مع تتبّع الإجابة الصحيحة
+  session.questions = pool.slice(0,n).map(q=>{
+    const order = shuffle(q.options.map((_,i)=>i));
+    return {
+      ch:q.ch, q:q.q, exp:q.exp,
+      options: order.map(i=>q.options[i]),
+      answer: order.indexOf(q.answer)
+    };
+  });
+  session.idx=0; session.answers=new Array(n).fill(null); session.score=0;
+  document.getElementById('qTotal').textContent=n;
+  showScreen('quizScreen');
+  renderQuestion();
+});
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const elOptions=document.getElementById('options'), elExplain=document.getElementById('explain'),
+      elNext=document.getElementById('nextBtn'), elSkip=document.getElementById('skipBtn'),
+      elLiveScore=document.getElementById('liveScore');
+
+function renderQuestion(){
+  const q = session.questions[session.idx];
+  document.getElementById('qChapter').textContent = CH_NAMES[q.ch];
+  document.getElementById('qText').innerHTML = wrapEn(q.q);
+  document.getElementById('qNum').textContent = session.idx+1;
+  document.getElementById('progressBar').style.width = ((session.idx)/session.questions.length*100)+'%';
+  elLiveScore.textContent = cfg.mode==='instant' ? ('✓ '+session.score) : '';
+
+  elExplain.className='explain'; elExplain.innerHTML='';
+  elOptions.innerHTML='';
+  const letters=['أ','ب','ج','د'];
+  q.options.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='opt'; div.dataset.i=i;
+    div.innerHTML='<span class="mark">'+letters[i]+'</span><span>'+wrapEn(opt)+'</span>';
+    div.addEventListener('click',()=>selectOption(i));
+    elOptions.appendChild(div);
+  });
+
+  const answered = session.answers[session.idx]!==null;
+  if(answered){ replayAnswer(); }
+  elNext.disabled = !answered;
+  elNext.textContent = session.idx===session.questions.length-1 ? 'إنهاء وعرض النتيجة' : 'التالي ←';
+  elSkip.style.display = answered ? 'none' : '';
+}
+
+function selectOption(choice){
+  if(session.answers[session.idx]!==null) return; // مُجاب مسبقاً
+  const q=session.questions[session.idx];
+  session.answers[session.idx]=choice;
+  const correct = choice===q.answer;
+  if(correct) session.score++;
+
+  if(cfg.mode==='instant'){
+    lockAndShow(choice,true);
+  } else {
+    // وضع الامتحان: قفل الاختيار فقط دون كشف الصح/التفسير
+    elOptions.querySelectorAll('.opt').forEach(o=>{
+      o.classList.add('locked');
+      if(+o.dataset.i===choice){ o.style.borderColor='var(--accent)'; o.querySelector('.mark').style.background='var(--accent)'; o.querySelector('.mark').style.color='#06121f'; }
+    });
+  }
+  elLiveScore.textContent = cfg.mode==='instant' ? ('✓ '+session.score) : '';
+  elNext.disabled=false; elSkip.style.display='none';
+}
+
+function lockAndShow(choice){
+  const q=session.questions[session.idx];
+  elOptions.querySelectorAll('.opt').forEach(o=>{
+    const i=+o.dataset.i; o.classList.add('locked');
+    if(i===q.answer) o.classList.add('correct');
+    else if(i===choice) o.classList.add('wrong');
+    else o.classList.add('dim');
+  });
+  const correct = choice===q.answer;
+  elExplain.className='explain show '+(correct?'ok':'no');
+  elExplain.innerHTML='<span class="res">'+(correct?'✓ إجابة صحيحة':'✗ إجابة خاطئة')+'</span>'+wrapEn(q.exp);
+}
+
+function replayAnswer(){
+  const choice=session.answers[session.idx];
+  if(cfg.mode==='instant') lockAndShow(choice);
+  else {
+    elOptions.querySelectorAll('.opt').forEach(o=>{
+      o.classList.add('locked');
+      if(+o.dataset.i===choice){ o.style.borderColor='var(--accent)'; o.querySelector('.mark').style.background='var(--accent)'; o.querySelector('.mark').style.color='#06121f'; }
+    });
+  }
+}
+
+elNext.addEventListener('click', ()=>{
+  if(session.idx < session.questions.length-1){ session.idx++; renderQuestion(); }
+  else finish();
+});
+elSkip.addEventListener('click', ()=>{
+  if(session.idx < session.questions.length-1){ session.idx++; renderQuestion(); }
+  else finish();
+});
+
+// لوحة المفاتيح
+document.addEventListener('keydown', e=>{
+  if(!document.getElementById('quizScreen').classList.contains('active')) return;
+  if(['1','2','3','4'].includes(e.key)){
+    const i=+e.key-1; const opts=elOptions.querySelectorAll('.opt');
+    if(opts[i]) opts[i].click();
+  } else if(e.key==='Enter' && !elNext.disabled){ elNext.click(); }
+});
+
+// ===== النتيجة =====
+function finish(){
+  const total=session.questions.length, correct=session.score, wrong=total-correct;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('progressBar').style.width='100%';
+  document.getElementById('resultPct').textContent=pct+'%';
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('statWrong').textContent=wrong;
+  document.getElementById('statTotal').textContent=total;
+
+  const ring=document.getElementById('ring');
+  let col = pct>=85?'var(--green)':pct>=60?'var(--warn)':'var(--red)';
+  ring.style.background='conic-gradient('+col+' '+(pct*3.6)+'deg, var(--panel-2) 0deg)';
+  ring.style.boxShadow='0 0 30px '+col.replace(')',',.35)').replace('var(--','rgba(');
+  // إصلاح بسيط للظل
+  ring.style.boxShadow='0 8px 30px rgba(0,0,0,.4)';
+
+  let title,sub;
+  if(pct>=85){title='ممتاز! 🎯';sub='إتقان قوي للمادة — جاهز للامتحان.';}
+  else if(pct>=70){title='جيد جداً 👍';sub='مستوى جيد، راجع الأخطاء لترفع النتيجة.';}
+  else if(pct>=50){title='مقبول';sub='تحتاج لمراجعة إضافية للأقسام التي أخطأت فيها.';}
+  else {title='يحتاج مراجعة';sub='ارجع لملف الدراسة وركّز على النقاط الأساسية ثم أعد الاختبار.';}
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultTitle').style.color=col;
+  document.getElementById('resultSub').textContent=sub;
+
+  // مراجعة الأخطاء
+  const rev=document.getElementById('review'); rev.innerHTML='';
+  const letters=['أ','ب','ج','د'];
+  const wrongs=session.questions.map((q,i)=>({q,i})).filter(({q,i})=>session.answers[i]!==q.answer);
+  if(wrongs.length){
+    rev.innerHTML='<h3>مراجعة الأخطاء ('+wrongs.length+')</h3>';
+    wrongs.forEach(({q,i})=>{
+      const your=session.answers[i];
+      const yourTxt = your===null ? '(تُرك بدون إجابة)' : letters[your]+') '+q.options[your];
+      const item=document.createElement('div');
+      item.className='rev-item';
+      item.innerHTML='<div class="rq">'+wrapEn(q.q)+'</div>'+
+        '<div class="ra right">✓ الصحيح: '+letters[q.answer]+') '+wrapEn(q.options[q.answer])+'</div>'+
+        '<div class="ra your">✗ إجابتك: '+wrapEn(yourTxt)+'</div>'+
+        '<div class="re">'+wrapEn(q.exp)+'</div>';
+      rev.appendChild(item);
+    });
+  } else {
+    rev.innerHTML='<h3 style="color:var(--green)">🎉 لا أخطاء! إجابات كاملة.</h3>';
+  }
+  showScreen('resultScreen');
+}
+
+document.getElementById('restartBtn').addEventListener('click',()=>showScreen('setupScreen'));
+document.getElementById('retryWrongBtn').addEventListener('click',()=>{
+  const wrongQ=session.questions.filter((q,i)=>session.answers[i]!==q.answer);
+  if(wrongQ.length===0){ showScreen('setupScreen'); return; }
+  session.questions=shuffle(wrongQ).map(q=>{
+    const order=shuffle(q.options.map((_,i)=>i));
+    return {ch:q.ch,q:q.q,exp:q.exp,options:order.map(i=>q.options[i]),answer:order.indexOf(q.answer)};
+  });
+  session.idx=0; session.answers=new Array(session.questions.length).fill(null); session.score=0;
+  document.getElementById('qTotal').textContent=session.questions.length;
+  showScreen('quizScreen'); renderQuestion();
+});
+
+// يلفّ المصطلحات الإنجليزية بنمط مونوسبيس (كلمات لاتينية متتالية)
+function wrapEn(text){
+  return text.replace(/([A-Za-z][A-Za-z0-9._\-\/]*(?:\s[A-Za-z0-9._\-\/]+)*)/g, m=>{
+    if(/[A-Za-z]/.test(m)) return '<span class="en">'+m+'</span>';
+    return m;
+  });
+}
+</script>
+</body>
+</html>
